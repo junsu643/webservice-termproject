@@ -1,0 +1,30 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createApp } from './app.js';
+test('승인, 소유권, 중복, 마감, 롤백',async t=>{
+  const {app,db}=createApp({adminPassword:'test-admin-pw'});
+  const server=app.listen(0);t.after(()=>server.close());
+  await new Promise(r=>server.once('listening',r));
+  const call=async(url,{token,method='POST',body}={})=>{
+    const r=await fetch(`http://127.0.0.1:${server.address().port}/api/${url}`,{method,headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:body&&JSON.stringify(body)});
+    return {status:r.status,...await r.json()};
+  };
+  const login=(username,password='password1')=>call('login',{body:{username,password}});
+  for(const username of ['kim','lee'])await call('signup',{body:{username,password:'password1'}});
+  assert.equal((await login('kim')).status,403);
+  const admin=(await login('admin','test-admin-pw')).token;
+  for(const id of [2,3])await call(`admin/users/${id}/review`,{token:admin,body:{result:'APPROVED'}});
+  const kim=(await login('kim')).token,lee=(await login('lee')).token;
+  const body={date:'2026-11-30',type:'FIXED',amount:5000,memo:'통신비',requestId:'a'};
+  assert.equal((await call('entries',{token:kim,body})).status,201);
+  assert.equal((await call('entries',{token:kim,body})).status,409);
+  assert.equal((await call('entries/1',{token:lee,method:'DELETE'})).status,404);
+  db.exec("CREATE TRIGGER boom BEFORE INSERT ON entries WHEN NEW.amount=7 BEGIN SELECT RAISE(ABORT,'x'); END");
+  await call('entries',{token:kim,body:{...body,amount:6,requestId:'b'}});
+  db.exec("UPDATE entries SET amount=7 WHERE amount=6");
+  t.mock.method(console,'error',()=>{});
+  assert.equal((await call('months/2026-12/copy-fixed',{token:kim})).status,500);
+  assert.equal(db.prepare("SELECT COUNT(*) n FROM entries WHERE date LIKE '2026-12%'").get().n,0);
+  await call('months/2026-11/close',{token:kim});
+  assert.equal((await call('entries/1',{token:kim,method:'DELETE'})).status,409);
+});

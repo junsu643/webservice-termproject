@@ -1,0 +1,33 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>가계부</title>
+<style>
+*{box-sizing:border-box}body{font-family:system-ui,'Malgun Gothic',sans-serif;margin:0;padding:20px;color:#111827;background:#e8e9ee;font-size:14px}
+main{max-width:1180px;margin:auto}.card{background:#fff;border-radius:12px;padding:26px;box-shadow:0 4px 18px #0000000f;min-width:0}
+h1,h2{margin:0 0 4px}h1{font-size:23px}h2{font-size:18px}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.sub{color:#6b7280;margin:0 0 16px;padding-bottom:16px;border-bottom:1px solid #e5e7eb}
+input,select,button{font:inherit;padding:9px 12px;border:1px solid #d9dee7;border-radius:6px;background:#fff;color:inherit}
+button{cursor:pointer;background:#f7f8fb;font-weight:600}.primary,form button[value=login],#entry button:not([type=reset]){background:#0066cc;border-color:#0066cc;color:#fff}
+[hidden]{display:none!important}#msg{color:#c62828;min-height:1.4em;margin:6px 0}
+#auth,#admin{max-width:440px;margin:30px auto}#auth>*{width:100%;margin-top:8px}
+#book{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:24px;align-items:start}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:end;background:#f9fafc;border:1px solid #e5e7eb;border-radius:8px;padding:14px}.bar .primary{margin-left:auto}
+#sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}#sum div{background:#f7f8fb;border:1px solid #e5e7eb;border-radius:8px;padding:10px;color:#6b7280;font-size:12px}#sum b{display:block;font-size:16px;color:#111827;overflow-wrap:anywhere}
+#cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid #e5e7eb;border-left:1px solid #e5e7eb}
+#cal>*{min-height:66px;margin:0;border:0;border-right:1px solid #e5e7eb;border-bottom:1px solid #e5e7eb;border-radius:0;background:#fff;padding:6px;font-size:12px;text-align:left;overflow:hidden;display:block}
+#cal>b{min-height:0;text-align:center;background:#f7f8fb}#cal>button:hover{background:#eef5ff}
+#cal>:nth-child(7n+1){color:#c62828}#cal>:nth-child(7n){color:#1d5fd1}
+#entry{display:grid;gap:8px;margin-bottom:20px}
+details{border-top:1px solid #e5e7eb;padding-top:14px}summary{cursor:pointer;font-weight:700}ul{list-style:none;padding:0;margin:8px 0}li{padding:9px 0;border-bottom:1px solid #eef0f4}li button{padding:3px 9px;margin-left:6px;font-size:12px}
+@media(max-width:800px){body{padding:10px}.card{padding:16px}#book{grid-template-columns:minmax(0,1fr)}#sum{grid-template-columns:1fr 1fr}}
+</style>
+<main><header><h1>가계부</h1><div><span id="who"></span><button id="logout" hidden>로그아웃</button></div></header><p id="msg" role="status"></p>
+<form id="auth" class="card"><h2>로그인</h2><p class="sub">승인된 회원만 이용할 수 있습니다.</p><input name="username" placeholder="아이디" required><input name="password" type="password" placeholder="비밀번호 8자 이상" required><button value="login">로그인</button><button value="signup">가입 신청</button></form>
+<section id="admin" class="card" hidden><h2>가입 신청 관리</h2><p class="sub">대기 중인 신청을 승인하거나 거절합니다.</p><ul id="users"></ul></section>
+<section id="book" hidden>
+<div class="card"><h2>월별 가계부</h2><p class="sub">날짜를 누르면 오른쪽에서 내역을 입력할 수 있습니다.</p>
+<div class="bar"><div><select id="year"></select><br><select id="mon" style="margin-top:6px;width:100%"></select></div><input id="month" type="hidden"><button id="copy" class="primary">지난달 고정지출 가져오기</button><button id="close"></button></div>
+<div id="sum"></div><div id="cal"></div></div>
+<div class="card"><h2>내역 입력</h2><p class="sub">수입과 지출을 기록합니다.</p>
+<form id="entry"><input name="date" type="date" required><select name="type"><option value="EXPENSE">일일 지출</option><option value="INCOME">수입</option><option value="FIXED">고정지출</option></select><input name="amount" type="number" min="1" placeholder="금액" required><input name="memo" maxlength="50" placeholder="메모"><button>저장</button><button type="reset">취소</button></form>
+<details><summary>이번 달 내역</summary><ul id="list"></ul></details></div>
+</section></main>
+<script src="app.js"></script></html>
